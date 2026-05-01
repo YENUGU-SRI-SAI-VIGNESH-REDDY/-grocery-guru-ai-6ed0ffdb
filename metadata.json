@@ -1,0 +1,6 @@
+{
+  "name": "Smart Grocery Planner & Price Optimizer",
+  "description": "An AI-powered grocery assistant that generates budget-friendly meal plans, compares prices across major stores, and tracks spending analytics.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["AI Content Generation", "Data Visualization", "Barcode Scanning"]
+}

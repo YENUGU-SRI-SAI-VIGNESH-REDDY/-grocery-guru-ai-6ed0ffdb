@@ -1,0 +1,94 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User preferences and meta info",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "budget": { "type": "number", "description": "Weekly grocery budget in currency units" },
+        "dietType": { "type": "string", "enum": ["veg", "non-veg", "gym", "student", "general"] },
+        "familySize": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "GroceryList": {
+      "title": "Grocery List",
+      "description": "A collection of items to buy",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "items": { "type": "array" },
+        "totalEstimatedCost": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "completed", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "status"]
+    },
+    "GroceryItem": {
+      "title": "Grocery Item",
+      "description": "Individual item in a list",
+      "type": "object",
+      "properties": {
+        "listId": { "type": "string" },
+        "name": { "type": "string" },
+        "quantity": { "type": "string" },
+        "category": { "type": "string" },
+        "checked": { "type": "boolean" },
+        "bestPrice": { "type": "number" },
+        "bestStore": { "type": "string" },
+        "prices": { "type": "object", "description": "Map of storeName to price" }
+      },
+      "required": ["listId", "name"]
+    },
+    "Store": {
+      "title": "Store",
+      "description": "Marketplace or local shop",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["online", "local", "supermarket"] },
+        "location": { "type": "object" },
+        "inventory": { "type": "object", "description": "Prices for common items" }
+      }
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Recorded purchase for analytics",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "amount": { "type": "number" },
+        "category": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "items": { "type": "array" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Main user documents"
+    },
+    "/groceryLists/{listId}": {
+      "schema": "GroceryList",
+      "description": "Grocery lists owned by users"
+    },
+    "/groceryLists/{listId}/items/{itemId}": {
+      "schema": "GroceryItem",
+      "description": "Items within a list"
+    },
+    "/stores/{storeId}": {
+      "schema": "Store",
+      "description": "Available stores and their prices"
+    },
+    "/expenses/{expenseId}": {
+      "schema": "Expense",
+      "description": "Recorded spending logs"
+    }
+  }
+}

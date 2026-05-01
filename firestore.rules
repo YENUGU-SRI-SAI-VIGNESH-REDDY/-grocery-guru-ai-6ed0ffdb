@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Users ---
+    match /users/{userId} {
+      allow read: if isSignedIn(); // Allow others to see basic info if needed, but usually isOwner
+      allow write: if isOwner(userId);
+      
+      function isValidUser(data) {
+        return data.email is string && data.email.size() > 5;
+      }
+    }
+
+    // --- Grocery Lists ---
+    match /groceryLists/{listId} {
+      allow read, delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.ownerId == request.auth.uid 
+                   && request.resource.data.ownerId == resource.data.ownerId; // owner cannot change
+      
+      match /items/{itemId} {
+        // Inherit permission from parent list
+        allow read, write: if isSignedIn() && get(/databases/$(database)/documents/groceryLists/$(listId)).data.ownerId == request.auth.uid;
+      }
+    }
+
+    // --- Stores ---
+    match /stores/{storeId} {
+      allow read: if isSignedIn();
+      allow write: if false; // System only or admin (not implemented)
+    }
+
+    // --- Expenses ---
+    match /expenses/{expenseId} {
+      allow read, write: if isSignedIn() && (
+        (request.method == 'create' && request.resource.data.userId == request.auth.uid) ||
+        (resource != null && resource.data.userId == request.auth.uid)
+      );
+    }
+  }
+}
